@@ -202,7 +202,7 @@ class ThreadedTCPRequestHandler(socketserver.BaseRequestHandler):
 
         # List individual message
         else:
-            self.request.sendall(b"+OK %d 200\r\n" % params)
+            self.request.sendall(b"+OK %s 200\r\n" % params)
             self.request.sendall(b".\r\n")
 
 
@@ -218,7 +218,7 @@ class ThreadedTCPRequestHandler(socketserver.BaseRequestHandler):
 
         self.server.logger.info('Client requests message %s to be deleted', params)
 
-        self.request.sendall(b"+OK message %s deleted\r\n", params)
+        self.request.sendall(b"+OK message %s deleted\r\n" % params)
 
     def pop_NOOP(self, cmd, params):
         self.request.sendall(b"+OK\r\n")
@@ -241,7 +241,7 @@ class ThreadedTCPRequestHandler(socketserver.BaseRequestHandler):
             self.request.sendall(b".\r\n")
 
         else:
-            self.request.sendall(b"+OK %s QhdPYR:00WBw1Ph7x7\r\n", params)
+            self.request.sendall(b"+OK %s QhdPYR:00WBw1Ph7x7\r\n" % params)
 
     def pop_QUIT(self, cmd, params):
 
