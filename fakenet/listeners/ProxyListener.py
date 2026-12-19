@@ -18,6 +18,7 @@ import os
 import traceback
 
 BUF_SZ = 1024
+UDP_BUF_SZ = 65535
 
 
 class ProxyListener(object):
@@ -160,6 +161,7 @@ class ThreadedTCPServer(socketserver.ThreadingMixIn, socketserver.TCPServer):
 
 class ThreadedUDPServer(socketserver.ThreadingMixIn, socketserver.UDPServer):
     daemon_threads = True
+    max_packet_size = UDP_BUF_SZ
 
 def get_top_listener(config, data, listeners, diverter, orig_src_ip,
         orig_src_port, proto):
@@ -302,20 +304,28 @@ class ThreadedUDPRequestHandler(socketserver.BaseRequestHandler):
 
             if top_listener:
                 sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-                sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-                sock.bind((self.server.local_ip, 0))
+                try:
+                    sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+                    sock.settimeout(int(self.server.config.get('timeout', 5)))
+                    sock.bind((self.server.local_ip, 0))
 
-                # Get proxy initiated source port and report to diverter
-                new_sport = sock.getsockname()[1]
-                if new_sport:
-                    self.server.diverterListenerCallbacks.mapProxySportToOrigSport('UDP',
-                            orig_src_port, new_sport, 'No')
+                    # Get proxy initiated source port and report to diverter
+                    new_sport = sock.getsockname()[1]
+                    if new_sport:
+                        self.server.diverterListenerCallbacks.mapProxySportToOrigSport('UDP',
+                                orig_src_port, new_sport, 'No')
 
-                sock.sendto(data, (self.server.local_ip, int(top_listener.port)))
-                reply = sock.recv(BUF_SZ)
-                self.server.logger.debug('Received %d bytes.', len(data))
-                sock.close()
-                remote_sock.sendto(reply, (orig_src_ip, int(orig_src_port)))
+                    sock.sendto(data, (self.server.local_ip, int(top_listener.port)))
+                    reply = sock.recv(UDP_BUF_SZ)
+                    self.server.logger.debug('Received %d bytes.', len(reply))
+                    remote_sock.sendto(reply, (orig_src_ip, int(orig_src_port)))
+                except socket.timeout:
+                    self.server.logger.debug(
+                        'Timed out waiting for UDP reply from %s', top_listener.name)
+                except OSError as e:
+                    self.server.logger.error('UDP proxy error: %s', e)
+                finally:
+                    sock.close()
         else:
             self.server.logger.debug('No packet data')
 
