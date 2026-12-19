@@ -2,7 +2,15 @@
 
 import logging
 import os
+import ssl
 import sys
+
+
+def wrap_ssl_socket(sock, certfile_path, keyfile_path):
+    """Wrap a server socket with SSLContext (replaces removed ssl.wrap_socket)."""
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    context.load_cert_chain(certfile=certfile_path, keyfile=keyfile_path)
+    return context.wrap_socket(sock, server_side=True)
 
 def safe_join(root, path):
     """ 
