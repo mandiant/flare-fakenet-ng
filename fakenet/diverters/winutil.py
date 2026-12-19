@@ -22,6 +22,7 @@ from winreg import *
 import subprocess
 
 NO_ERROR = 0
+ERROR_BUFFER_OVERFLOW = 111
 
 AF_INET = 2
 AF_INET6 = 23
@@ -1034,7 +1035,7 @@ class WinUtilMixin(diverterbase.DiverterPerOSDelegate):
         while gateway:
 
             yield gateway.IpAddress.String
-            gateway = gateway.Next
+            gateway = gateway.Next.contents if gateway.Next else None
 
     def get_ipaddresses(self, adapter):
 
@@ -1043,7 +1044,7 @@ class WinUtilMixin(diverterbase.DiverterPerOSDelegate):
         while ipaddress:
 
             yield ipaddress.IpAddress.String.decode("utf-8")
-            ipaddress = ipaddress.Next
+            ipaddress = ipaddress.Next.contents if ipaddress.Next else None
 
     def get_ipaddresses_netmask(self, adapter):
 
@@ -1052,7 +1053,7 @@ class WinUtilMixin(diverterbase.DiverterPerOSDelegate):
         while ipaddress:
 
             yield (ipaddress.IpAddress.String.decode("utf-8"), ipaddress.IpMask.String.decode("utf-8"))
-            ipaddress = ipaddress.Next
+            ipaddress = ipaddress.Next.contents if ipaddress.Next else None
 
     def get_ipaddresses_index(self, index):
 
@@ -1065,7 +1066,7 @@ class WinUtilMixin(diverterbase.DiverterPerOSDelegate):
 
         for adapter in self.get_adapters_info():
             for gateway in self.get_gateways(adapter):
-                if gateway != '0.0.0.0':
+                if gateway != b'0.0.0.0':
                     return next(self.get_ipaddresses(adapter))
         else:
             return None
@@ -1088,13 +1089,23 @@ class WinUtilMixin(diverterbase.DiverterPerOSDelegate):
 
     def get_network_params(self):
         OutBufLen = ULONG(sizeof(FIXED_INFO))
-        FixedInfo = FIXED_INFO()
+        buf = create_string_buffer(OutBufLen.value)
+        pFixedInfo = cast(buf, POINTER(FIXED_INFO))
 
-        if not windll.iphlpapi.GetNetworkParams(byref(FixedInfo), byref(OutBufLen)) == NO_ERROR:
+        ret = windll.iphlpapi.GetNetworkParams(pFixedInfo, byref(OutBufLen))
+        if ret == ERROR_BUFFER_OVERFLOW:
+            buf = create_string_buffer(OutBufLen.value)
+            pFixedInfo = cast(buf, POINTER(FIXED_INFO))
+            ret = windll.iphlpapi.GetNetworkParams(pFixedInfo, byref(OutBufLen))
+
+        if ret != NO_ERROR:
             self.logger.error('Failed calling GetNetworkParams')
             return None
 
-        return FixedInfo
+        fixed_info = pFixedInfo.contents
+        # Keep the backing buffer alive so Next pointers inside buf stay valid.
+        fixed_info._buf = buf
+        return fixed_info
 
     def get_dns_servers(self):
 
@@ -1108,7 +1119,7 @@ class WinUtilMixin(diverterbase.DiverterPerOSDelegate):
         while ip_addr_string:
 
             yield ip_addr_string.IpAddress.String
-            ip_addr_string = ip_addr_string.Next
+            ip_addr_string = ip_addr_string.Next.contents if ip_addr_string.Next else None
 
     ###########################################################################
     # The GetBestInterface function retrieves the index of the interface that has the best route to the specified IPv4 address.
