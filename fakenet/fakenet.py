@@ -137,6 +137,7 @@ class Fakenet(object):
         return listeners_config_expanded
 
     def start(self):
+        fn_addr = '0.0.0.0'
 
         if self.fakenet_config.get('diverttraffic') and self.fakenet_config['diverttraffic'].lower() == 'yes':
 
@@ -156,7 +157,6 @@ class Fakenet(object):
             ip_addrs = dict()
             ip_addrs[4] = iface_ip_info.get_ips([4])
             ip_addrs[6] = iface_ip_info.get_ips([6])
-            fn_addr = '0.0.0.0'
 
             if platform_name == 'Windows':
 
@@ -234,7 +234,7 @@ class Fakenet(object):
                 self.logger.error("%s" % e)
 
             else:
-                listener_config['networkmode'] = self.diverter_config['networkmode']
+                listener_config['networkmode'] = self.diverter_config.get('networkmode')
                 listener_provider_instance = listener_provider(
                         listener_config, listener_name, self.logging_level)
 
