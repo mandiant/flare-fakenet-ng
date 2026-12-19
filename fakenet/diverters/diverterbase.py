@@ -554,6 +554,7 @@ class DiverterBase(fnconfig.Config):
         self.pcap = None
         self.pcap_filename = ''
         self.pcap_lock = None
+        self.session_timestamp = time.strftime('%Y%m%d_%H%M%S')
 
         self.logger = logging.getLogger('Diverter')
         self.logger.setLevel(logging_level)
@@ -1063,7 +1064,7 @@ class DiverterBase(fnconfig.Config):
         if self.is_set('dumppackets'):
             self.pcap_filename = '%s_%s.pcap' % (self.getconfigval(
                 'dumppacketsfileprefix', 'packets'),
-                time.strftime('%Y%m%d_%H%M%S'))
+                self.session_timestamp)
             self.logger.info('Capturing traffic to %s', self.pcap_filename)
             self.pcap = dpkt.pcap.Writer(open(self.pcap_filename, 'wb'),
                                          linktype=dpkt.pcap.DLT_RAW)
@@ -2009,10 +2010,10 @@ class DiverterBase(fnconfig.Config):
         template_env = jinja2.Environment(loader=template_loader)
         template = template_env.get_template(os.path.basename(template_file))
         
-        timestamp = time.strftime('%Y%m%d_%H%M%S')
+        timestamp = getattr(self, 'session_timestamp', None) or time.strftime('%Y%m%d_%H%M%S')
         output_filename = f"report_{timestamp}.html"
 
-        with open(output_filename, "w") as output_file:
+        with open(output_filename, "w", encoding="utf-8") as output_file:
             output_file.write(template.render(nbis=self.nbis))
         
         self.logger.info(f"Generated new HTML report: {output_filename}")
