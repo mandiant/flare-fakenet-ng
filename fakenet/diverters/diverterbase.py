@@ -2078,6 +2078,8 @@ class DiverterListenerCallbacks():
         This method forwards the provided NBI information to the logNbi() method
         in the underlying diverter object. Called by all listeners to log NBIs.
         """
+        if self.__diverter is None:
+            return
         self.__diverter.logNbi(sport, nbi, proto, application_layer_proto,
                                is_ssl_encrypted)
 
@@ -2091,10 +2093,14 @@ class DiverterListenerCallbacks():
         Called by ProxyListener to report the mapping between proxy initiated
         source port and original source port.
         """
+        if self.__diverter is None:
+            return
         self.__diverter.mapProxySportToOrigSport(proto, orig_sport, proxy_sport,
                                                  is_ssl_encrypted)
 
     def isProcessBlackListed(self, proto, sport):
         """Check if the process is blacklisted.
         """
+        if self.__diverter is None:
+            return False, None, None
         return self.__diverter.isProcessBlackListed(proto, sport=sport)

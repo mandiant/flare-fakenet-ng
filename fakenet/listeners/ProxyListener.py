@@ -167,7 +167,8 @@ def get_top_listener(config, data, listeners, diverter, orig_src_ip,
 
     top_listener = None
     top_confidence = 0
-    dport = diverter.getOriginalDestPort(orig_src_ip, orig_src_port, proto)
+    dport = (diverter.getOriginalDestPort(orig_src_ip, orig_src_port, proto)
+             if diverter else None)
 
     for listener in listeners:
   
