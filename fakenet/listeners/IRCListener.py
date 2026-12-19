@@ -38,32 +38,33 @@ class IRCListener(object):
         # All possible commands are included to account for unanticipated 
         # malware behavior
         commands = [ 
-            'ADMIN', 'AWAY', 'CAP', 'CNOTICE', 'CPRIVMSG', 'CONNECT', 'DIE', 
-            'ENCAP', 'ERROR', 'HELP', 'INFO', 'INVITE', 'ISON', 'JOIN', 'KICK', 
-            'KILL', 'KNOCK', 'LINKS', 'LIST', 'LUSERS', 'MODE', 'MOTD', 
-            'NAMES', 'NAMESX', 'NICK', 'NOTICE', 'OPER', 'PART', 'PASS', 
-            'PING', 'PONG', 'PRIVMSG', 'QUIT', 'REHASH', 'RESTART', 'RULES', 
-            'SERVER', 'SERVICE', 'SERVLIST', 'SQUERY', 'SQUIT', 'SETNAME', 
-            'SILENCE', 'STATS', 'SUMMON', 'TIME', 'TOPIC', 'TRACE', 'UHNAMES', 
-            'USER', 'USERHOST', 'USERIP', 'USERS', 'VERSION', 'WALLOPS', 
-            'WATCH', 'WHO', 'WHOIS', 'WHOWAS' 
+            b'ADMIN', b'AWAY', b'CAP', b'CNOTICE', b'CPRIVMSG', b'CONNECT', b'DIE', 
+            b'ENCAP', b'ERROR', b'HELP', b'INFO', b'INVITE', b'ISON', b'JOIN', b'KICK', 
+            b'KILL', b'KNOCK', b'LINKS', b'LIST', b'LUSERS', b'MODE', b'MOTD', 
+            b'NAMES', b'NAMESX', b'NICK', b'NOTICE', b'OPER', b'PART', b'PASS', 
+            b'PING', b'PONG', b'PRIVMSG', b'QUIT', b'REHASH', b'RESTART', b'RULES', 
+            b'SERVER', b'SERVICE', b'SERVLIST', b'SQUERY', b'SQUIT', b'SETNAME', 
+            b'SILENCE', b'STATS', b'SUMMON', b'TIME', b'TOPIC', b'TRACE', b'UHNAMES', 
+            b'USER', b'USERHOST', b'USERIP', b'USERS', b'VERSION', b'WALLOPS', 
+            b'WATCH', b'WHO', b'WHOIS', b'WHOWAS' 
             ]
 
         # ubuntu xchat uses 8001
-        ports = [194, 6667, list(range(6660, 7001)), 8001]
+        ports = {194, 8001, *range(6660, 7001)}
         
         confidence = 1 if dport in ports else 0
 
         data = data.lstrip()
 
-        # remove optional prefix
+        # Skip optional prefix token (e.g. ":nick!user@host COMMAND ...")
         if data.startswith(b':'):
-            data = data.split(b' ')[0].decode()
+            parts = data.split(b' ', 1)
+            data = parts[1].lstrip() if len(parts) > 1 else b''
 
         for command in commands:
             if data.startswith(command):
                 confidence += 2
-                continue
+                break
 
         return confidence
 
@@ -118,6 +119,9 @@ class IRCListener(object):
         self.server.diverterListenerCallbacks = diverterListenerCallbacks
 
 class ThreadedTCPRequestHandler(socketserver.BaseRequestHandler):
+
+    nick = 'unknown'
+    user = 'unknown'
 
     def handle(self):
 
