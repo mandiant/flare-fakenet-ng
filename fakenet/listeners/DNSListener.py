@@ -100,6 +100,8 @@ class DNSHandler():
            
     def parse(self, data):
         response = ""
+        self.qname = None
+        self.qtype = None
         proto = 'TCP' if self.server.socket_type == socket.SOCK_STREAM else 'UDP'
         is_process_blacklisted, process_name, pid = self.server \
                                                          .diverterListenerCallbacks \
@@ -126,7 +128,7 @@ class DNSHandler():
                 qname = str(d.q.qname)
                 
                 # Chop off the last period
-                if qname[-1] == '.': qname = qname[:-1]
+                if qname and qname[-1] == '.': qname = qname[:-1]
 
                 qtype = QTYPE[d.q.qtype]
                 self.qname = qname
@@ -183,13 +185,19 @@ class DNSHandler():
                     # necessary to consider how to get similar behavior to
 
                     if fake_record == 'GetFirstNonLoopback':
+                        found_ip = None
                         for iface in netifaces.interfaces():
-                            for link in netifaces.ifaddresses(iface)[netifaces.AF_INET]:
-                                if 'addr' in link:
-                                    addr = link['addr']
-                                    if not addr.startswith('127.'):
-                                        fake_record = addr
-                                        break
+                            addrs = netifaces.ifaddresses(iface)
+                            if netifaces.AF_INET not in addrs:
+                                continue
+                            for link in addrs[netifaces.AF_INET]:
+                                addr = link.get('addr')
+                                if addr and not addr.startswith('127.'):
+                                    found_ip = addr
+                                    break
+                            if found_ip:
+                                break
+                        fake_record = found_ip or socket.gethostbyname(socket.gethostname())
                     elif fake_record == 'GetHostByName' or fake_record is None:
                         fake_record = socket.gethostbyname(socket.gethostname())
 
@@ -235,12 +243,13 @@ class UDPHandler(DNSHandler, socketserver.BaseRequestHandler):
             response = self.parse(data)
 
             # Collect NBI
-            nbi = {
-                'Query Type': self.qtype,
-                'Domain': self.qname
-                }
-            collect_nbi(self.client_address[1], nbi, 'UDP', 'No',
-                        self.server.diverterListenerCallbacks)
+            if self.qtype is not None and self.qname is not None:
+                nbi = {
+                    'Query Type': self.qtype,
+                    'Domain': self.qname
+                    }
+                collect_nbi(self.client_address[1], nbi, 'UDP', 'No',
+                            self.server.diverterListenerCallbacks)
 
             if response:
                 sk.sendto(response, self.client_address)
@@ -267,13 +276,14 @@ class TCPHandler(DNSHandler, socketserver.BaseRequestHandler):
             response = self.parse(data)
 
             # Collect NBI
-            nbi = {
-                'Query Type': self.qtype,
-                'Domain': self.qname
-                }
-            collect_nbi(self.client_address[1], nbi, 'TCP',
-                        self.server.config.get('usessl'),
-                        self.server.diverterListenerCallbacks)
+            if self.qtype is not None and self.qname is not None:
+                nbi = {
+                    'Query Type': self.qtype,
+                    'Domain': self.qname
+                    }
+                collect_nbi(self.client_address[1], nbi, 'TCP',
+                            self.server.config.get('usessl'),
+                            self.server.diverterListenerCallbacks)
             
             if response:
                 # Calculate and add the additional "length" parameter
@@ -314,8 +324,8 @@ def hexdump_table(data, length=16):
     hexdump_lines = []
     for i in range(0, len(data), 16):
         chunk = data[i:i+16]
-        hex_line   = ' '.join(["%02X" % ord(b) for b in chunk ] )
-        ascii_line = ''.join([b if ord(b) > 31 and ord(b) < 127 else '.' for b in chunk ] )
+        hex_line   = ' '.join(["%02X" % b for b in chunk ] )
+        ascii_line = ''.join([chr(b) if b > 31 and b < 127 else '.' for b in chunk ] )
         hexdump_lines.append("%04X: %-*s %s" % (i, length*3, hex_line, ascii_line ))
     return hexdump_lines
 
