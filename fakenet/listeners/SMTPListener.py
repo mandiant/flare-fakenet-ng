@@ -77,7 +77,8 @@ class SMTPListener(object):
                 self.logger.error('Could not locate %s', certfile_path)
                 sys.exit(1)
 
-            self.server.socket = ssl.wrap_socket(self.server.socket, keyfile='privkey.pem', certfile='server.pem', server_side=True, ciphers='RSA')
+            self.server.socket = ListenerBase.wrap_ssl_socket(
+                self.server.socket, certfile_path, keyfile_path)
 
         self.server.logger = self.logger
         self.server.config = self.config

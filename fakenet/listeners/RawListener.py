@@ -161,7 +161,8 @@ class RawListener(object):
                 self.logger.error('Could not locate %s', certfile_path)
                 sys.exit(1)
 
-            self.server.socket = ssl.wrap_socket(self.server.socket, keyfile=keyfile_path, certfile=certfile_path, server_side=True, ciphers='RSA')
+            self.server.socket = ListenerBase.wrap_ssl_socket(
+                self.server.socket, certfile_path, keyfile_path)
 
         self.server.custom_response = None
         custom = self.config.get('custom')
