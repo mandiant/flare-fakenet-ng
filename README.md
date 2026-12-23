@@ -1,4 +1,7 @@
-     ______      _  ________ _   _ ______ _______     _   _  _____
+*NOTE: This project is not currently under active development. Please feel free to 
+log any bugs you encounter; they will be reviewed when development resumes.*
+	 
+	 ______      _  ________ _   _ ______ _______     _   _  _____
     |  ____/\   | |/ /  ____| \ | |  ____|__   __|   | \ | |/ ____|
     | |__ /  \  | ' /| |__  |  \| | |__     | |______|  \| | |  __
     |  __/ /\ \ |  < |  __| | . ` |  __|    | |______| . ` | | |_ |
