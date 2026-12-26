@@ -363,7 +363,7 @@ class FTPListener(object):
 
 def collect_nbi(sport, nbi, is_ssl_encrypted, diverterCallbacks):
 
-    # Report diverter everytime we capture an NBI
+    # Report diverter every time we capture an NBI
     diverterCallbacks.logNbi(sport, nbi, 'TCP', 'FTP', is_ssl_encrypted)
 
 ###############################################################################

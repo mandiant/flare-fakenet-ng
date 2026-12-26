@@ -4,7 +4,7 @@
 DNFQUEUE = (1 << 0)     # netfilterqueue
 DGENPKT = (1 << 1)      # Generic packet handling
 DGENPKTV = (1 << 2)     # Generic packet handling with TCP analysis
-DCB = (1 << 3)          # Packet handlign callbacks
+DCB = (1 << 3)          # Packet handling callbacks
 DPROCFS = (1 << 4)      # procfs
 DIPTBLS = (1 << 5)      # iptables
 DNONLOC = (1 << 6)      # Nonlocal-destined datagrams

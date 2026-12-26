@@ -22,7 +22,7 @@ def abs_config_path(path):
     Attempts to return the absolute path of a path from a configuration
     setting.
 
-    First tries just to just take the abspath() of the parameter to see
+    First tries to just take the abspath() of the parameter to see
     if it exists relative to the current working directory.  If that does
     not exist, attempts to find it relative to the 'fakenet' package
     directory. Returns None if neither exists.

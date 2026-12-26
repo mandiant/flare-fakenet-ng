@@ -293,7 +293,7 @@ class ThreadedUDPRequestHandler(socketserver.BaseRequestHandler):
         return (filename, mode)
 
     def collect_nbi(self, nbi):
-        # Report diverter everytime we capture an NBI
+        # Report diverter every time we capture an NBI
         self.server.diverterListenerCallbacks.logNbi(self.client_address[1],
                 nbi, 'UDP', 'TFTP', 'No')
 
