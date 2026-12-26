@@ -177,7 +177,7 @@ class ThreadedTCPRequestHandler(socketserver.BaseRequestHandler):
             self.server.logger.error('Error: %s', e)
 
     def collect_nbi(self, nbi):
-        # Report diverter everytime we capture an NBI
+        # Report diverter every time we capture an NBI
         self.server.diverterListenerCallbacks.logNbi(self.client_address[1],
                                                      nbi,'TCP', 'SMTP', 
                                                      self.server.config.get('usessl'))

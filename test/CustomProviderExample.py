@@ -9,7 +9,7 @@ def HandleRequest(req, method, post_data=None):
     Parameters
     ----------
     req : BaseHTTPServer.BaseHTTPRequestHandler
-        The BaseHTTPRequestHandler that recevied the request
+        The BaseHTTPRequestHandler that received the request
     method: str
         The HTTP method, either 'HEAD', 'GET', 'POST' as of this writing
     post_data: str

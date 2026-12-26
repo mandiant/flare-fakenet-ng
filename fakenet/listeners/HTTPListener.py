@@ -393,7 +393,7 @@ class ThreadedHTTPRequestHandler(http.server.BaseHTTPRequestHandler):
         if post_data:
             nbi["Request Body"] = post_data
 
-        # report diverter everytime we capture an NBI
+        # report diverter every time we capture an NBI
         self.server.diverterListenerCallbacks.logNbi(self.client_address[1],
                 nbi, 'TCP', 'HTTP', self.server.config.get('usessl'))
 

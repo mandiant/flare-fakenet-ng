@@ -305,7 +305,7 @@ class ThreadedTCPRequestHandler(socketserver.BaseRequestHandler):
         self.request.sendall((":%s!%s@%s %s\r\n" % (nick, user, servername, message)).encode())
 
     def collect_nbi(self, nbi):
-        # Report diverter everytime we capture an NBI
+        # Report diverter every time we capture an NBI
         # We are not handling SSL encrypted requests, so pass
         # is_ssl_encrypted = 'No'
         self.server.diverterListenerCallbacks.logNbi(self.client_address[1],

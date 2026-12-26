@@ -336,7 +336,7 @@ def collect_nbi(sport, hexdump_lines, proto, is_ssl_encrypted,
     # Show upto 16 lines of hex dump
     nbi['Data Hexdump'] = hexdump_lines[:16]
 
-    # Report diverter everytime we capture an NBI
+    # Report diverter every time we capture an NBI
     # Using an empty string for application_layer_protocol in Raw Listener so
     # that diverter can override the empty string with the
     # transport_layer_protocol

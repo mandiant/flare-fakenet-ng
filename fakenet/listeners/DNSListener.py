@@ -320,7 +320,7 @@ def hexdump_table(data, length=16):
     return hexdump_lines
 
 def collect_nbi(sport, nbi, proto, is_ssl_encrypted, diverterListenerCallbacks):
-    # Report diverter everytime we capture an NBI
+    # Report diverter every time we capture an NBI
     diverterListenerCallbacks.logNbi(sport, nbi, proto, 'DNS', is_ssl_encrypted)
 
 
